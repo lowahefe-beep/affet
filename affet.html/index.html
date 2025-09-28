@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beni Affeder misin?</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: #000;
+      font-family: "Segoe UI", sans-serif;
+      color: #fff;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .title {
+      font-size: 28px;
+      margin-bottom: 60px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      color: #f8f8f8;
+      text-shadow: 0 0 8px rgba(255, 77, 109, 0.6);
+    }
+
+    .buttons {
+      position: relative;
+      width: 100%;
+      height: 150px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 40px;
+      z-index: 2;
+    }
+
+    button {
+      padding: 18px 50px;
+      font-size: 22px;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s ease;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    }
+
+    #yesBtn {
+      background: linear-gradient(135deg, #ff4d6d, #ff758c, #ff9a9e);
+      color: #fff;
+    }
+
+    #yesBtn:hover {
+      transform: scale(1.08);
+      background: linear-gradient(135deg, #ff2d55, #ff5c8d, #ffb3c1);
+    }
+
+    #noBtn {
+      background: linear-gradient(135deg, #444, #666);
+      color: #fff;
+      position: fixed; /* artık tüm ekrana göre hareket ediyor */
+    }
+
+    .message {
+      display: none;
+      margin-top: 40px;
+      text-shadow: 0 0 8px rgba(255, 117, 140, 0.6);
+    }
+
+    .msg-big {
+      font-size: 32px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .msg-small {
+      font-size: 24px;
+      font-weight: 400;
+      color: #f1f1f1;
+    }
+
+    .hearts {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -40px;
+      font-size: 24px;
+      animation: floatUp 6s linear forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="title">Beni affeder misin?</h1>
+
+  <div class="buttons">
+    <button id="yesBtn">💖 Evet</button>
+    <button id="noBtn">Hayır</button>
+  </div>
+
+  <div class="message" id="message"></div>
+
+  <div class="hearts" id="hearts"></div>
+
+  <!-- Konfeti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Şarkı -->
+  <audio id="loveSong" src="song.mp3" loop></audio>
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const message = document.getElementById("message");
+    const heartsContainer = document.getElementById("hearts");
+    const loveSong = document.getElementById("loveSong");
+
+    const emojis = ["💖", "💕", "💗", "💓", "💞", "💘", "❤️", "🌸", "✨", "🌹"];
+
+    // Başlangıçta yavaş emoji uçuşu
+    let interval = setInterval(createHeart, 1000);
+
+    yesBtn.addEventListener("click", () => {
+      document.querySelector(".title").style.display = "none";
+      document.querySelector(".buttons").style.display = "none";
+      message.style.display = "block";
+
+      // Konfeti patlat
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => {
+          confetti({
+            particleCount: 150,
+            spread: 120,
+            origin: { y: 0.6 }
+          });
+        }, i * 500);
+      }
+
+      // Şarkıyı başlat ve sesi ayarla
+      loveSong.volume = 0.3;
+      loveSong.play();
+
+      // Kalpleri hızlandır
+      clearInterval(interval);
+      interval = setInterval(createHeart, 200);
+
+      // Mesaj
+      message.innerHTML = `
+        <div class="msg-big">Seni seviyorum ❤️</div>
+        <div class="msg-small">İyi ki varsın 💖</div>
+      `;
+    });
+
+    // Hayır butonunu PC'de fare yaklaşınca kaçır
+    document.addEventListener("mousemove", (e) => {
+      const rect = noBtn.getBoundingClientRect();
+      const dx = e.clientX - (rect.left + rect.width/2);
+      const dy = e.clientY - (rect.top + rect.height/2);
+      const distance = Math.sqrt(dx*dx + dy*dy);
+
+      if (distance < 150) {
+        moveNoBtn();
+      }
+    });
+
+    // Mobilde dokununca kaçar
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      moveNoBtn();
+    });
+
+    function moveNoBtn() {
+      const screenWidth = window.innerWidth;
+      const screenHeight = window.innerHeight;
+
+      const btnWidth = noBtn.offsetWidth;
+      const btnHeight = noBtn.offsetHeight;
+
+      let newLeft = Math.random() * (screenWidth - btnWidth - 20);
+      let newTop = Math.random() * (screenHeight - btnHeight - 20);
+
+      noBtn.style.left = newLeft + "px";
+      noBtn.style.top = newTop + "px";
+    }
+
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = Math.random() * 20 + 20 + "px";
+      heart.style.animationDuration = 3 + Math.random() * 3 + "s";
+
+      heartsContainer.appendChild(heart);
+      setTimeout(() => { heart.remove(); }, 6000);
+    }
+  </script>
+</body>
+</html>
